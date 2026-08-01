@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petit quiz</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fbeaf0, #fff5f8);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 20px;
+  }
+  .wrap { max-width: 440px; width: 100%; }
+  #progressWrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  #qcount { font-size: 13px; color: #99566f; font-weight: 500; }
+  .card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(212, 83, 126, 0.15);
+  }
+  #question {
+    font-size: 19px;
+    font-weight: 600;
+    color: #4b1528;
+    margin: 0 0 28px;
+    min-height: 52px;
+    line-height: 1.4;
+  }
+  #btnrow {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    height: 52px;
+  }
+  button {
+    min-width: 110px;
+    height: 46px;
+    border-radius: 999px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  #btnOui {
+    background: #d4537e;
+    color: #fff;
+  }
+  #btnOui:hover { transform: scale(1.05); background: #b93d67; }
+  #btnNon {
+    background: #f4c0d1;
+    color: #72243e;
+    position: relative;
+  }
+  #hint {
+    font-size: 12px;
+    color: #b98297;
+    margin-top: 16px;
+    height: 16px;
+  }
+  #done {
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+    background: #fff0f4;
+    border-radius: 16px;
+    padding: 32px 24px;
+    box-shadow: 0 8px 30px rgba(212, 83, 126, 0.15);
+  }
+  #done p:first-child { font-size: 17px; font-weight: 600; color: #99355f; margin: 0 0 10px; }
+  #done p:nth-child(2) { font-size: 16px; color: #4b1528; margin: 0 0 18px; line-height: 1.6; }
+  #done p:last-child { font-size: 17px; font-weight: 600; color: #4b1528; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="progressWrap">
+    <span id="qcount">Question 1 / 10</span>
+  </div>
+  <div id="card" class="card">
+    <p id="question"></p>
+    <div id="btnrow">
+      <button id="btnOui">Oui</button>
+      <button id="btnNon">Non</button>
+    </div>
+    <p id="hint"></p>
+  </div>
+  <div id="done">
+    <p>Bon d'accord, je me lance</p>
+    <p>Je crois que je t'aime bien... un peu plus que je ne devrais pour l'instant.</p>
+    <p>Et toi, tu ressens la même chose ?</p>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {q:"On se voit ou on s'écrit beaucoup ces derniers temps, non ?", trap:false},
+  {q:"Ça te fait sourire quand tu vois mon nom s'afficher ?", trap:true},
+  {q:"Tu repenses à nos conversations après coup ?", trap:true},
+  {q:"Tu trouves qu'on est bien tous les deux ?", trap:true},
+  {q:"Un peu de timidité entre nous, avoue ?", trap:false},
+  {q:"Ça te dérangerait qu'on se voie plus souvent ?", trap:false},
+  {q:"Tu gardes certains messages un peu plus longtemps que les autres ?", trap:true},
+  {q:"T'as déjà pensé à nous deux, même juste une seconde ?", trap:true},
+  {q:"Tu es prêt(e) à savoir ce que je pense vraiment ?", trap:true},
+  {q:"Dernière ligne droite, on continue ?", trap:true}
+];
+
+let i = 0;
+const qEl = document.getElementById('question');
+const btnRow = document.getElementById('btnrow');
+const btnOui = document.getElementById('btnOui');
+const btnNon = document.getElementById('btnNon');
+const hint = document.getElementById('hint');
+const qcount = document.getElementById('qcount');
+const done = document.getElementById('done');
+const card = document.getElementById('card');
+const progressWrap = document.getElementById('progressWrap');
+
+function resetNonButton(){
+  btnNon.style.position = 'relative';
+  btnNon.style.left = '0px';
+  btnNon.style.top = '0px';
+}
+
+function loadQuestion(){
+  const item = questions[i];
+  qEl.textContent = item.q;
+  qcount.textContent = 'Question ' + (i+1) + ' / ' + questions.length;
+  resetNonButton();
+  hint.textContent = item.trap ? "le non a un peu de mal à se laisser attraper" : "";
+}
+
+function nextQuestion(){
+  i++;
+  if(i >= questions.length){
+    card.style.display = 'none';
+    progressWrap.style.display = 'none';
+    done.style.display = 'block';
+  } else {
+    loadQuestion();
+  }
+}
+
+btnOui.addEventListener('click', nextQuestion);
+
+btnNon.addEventListener('mouseenter', () => {
+  const item = questions[i];
+  if(!item.trap) return;
+  const rowRect = btnRow.getBoundingClientRect();
+  const maxX = rowRect.width - btnNon.offsetWidth - 4;
+  const maxY = rowRect.height - btnNon.offsetHeight - 4;
+  const dx = (Math.random() * maxX) - (maxX/2);
+  const dy = (Math.random() * maxY) - (maxY/2);
+  btnNon.style.left = dx + 'px';
+  btnNon.style.top = dy + 'px';
+});
+
+btnNon.addEventListener('click', () => {
+  const item = questions[i];
+  if(item.trap) return;
+  nextQuestion();
+});
+
+btnNon.addEventListener('touchstart', (e) => {
+  const item = questions[i];
+  if(!item.trap) return;
+  e.preventDefault();
+  const rowRect = btnRow.getBoundingClientRect();
+  const maxX = rowRect.width - btnNon.offsetWidth - 4;
+  const maxY = rowRect.height - btnNon.offsetHeight - 4;
+  const dx = (Math.random() * maxX) - (maxX/2);
+  const dy = (Math.random() * maxY) - (maxY/2);
+  btnNon.style.left = dx + 'px';
+  btnNon.style.top = dy + 'px';
+}, {passive:false});
+
+loadQuestion();
+</script>
+</body>
+</html>
